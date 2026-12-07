@@ -191,7 +191,7 @@ body { background: var(--background); color: var(--foreground); font-family: var
   grid-template-columns: minmax(11rem, 1fr) minmax(0, 1.65fr) auto;
   align-items: center;
   gap: .35rem 1.5rem;
-  padding-block: .95rem;
+  padding: .95rem clamp(.75rem, 2vw, 1.25rem);
 }
 .site-rows a:hover { background: #191f22; }
 .site-rows strong { font-size: 1.05rem; font-weight: 650; }
