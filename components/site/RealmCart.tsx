@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-export const realmCartUrl = "https://realmcart.snoxium.com";
+export const realmCartUrl = "https://realmcart.app";
 export const realmCartDescription = "Create a store for your Minecraft server and deliver purchases in-game. Players can also use Realm Cart to find Java Edition servers.";
 
 export function RealmCartArt() {
