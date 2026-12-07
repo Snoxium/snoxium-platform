@@ -1,7 +1,15 @@
 @import "tailwindcss";
 @import "../components/mindmap/mindmap.css";
 
-:root { color-scheme: dark; --background: #05050a; --foreground: #ededed; }
+:root {
+  color-scheme: dark;
+  --background: #111315;
+  --foreground: #f4f2ed;
+  --site-muted: #b9bec1;
+  --site-line: #353a3c;
+  --site-accent: #bde4bd;
+  --site-panel: #1b1e20;
+}
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -9,3 +17,228 @@
   --font-mono: var(--font-geist-mono);
 }
 body { background: var(--background); color: var(--foreground); font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif; }
+
+.site-shell, .site-header-inner, .site-footer-inner {
+  width: min(100% - 2.5rem, 68rem);
+  margin-inline: auto;
+}
+.site-header, .site-footer { background: #15181a; }
+.site-header { border-bottom: 1px solid var(--site-line); }
+.site-header-inner, .site-footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .8rem 2rem;
+  padding-block: 1.15rem;
+}
+.site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  color: var(--foreground);
+  font-size: 1.18rem;
+  font-weight: 760;
+  letter-spacing: -.035em;
+}
+.site-brand span {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  aspect-ratio: 1;
+  background: var(--site-accent);
+  color: var(--background);
+  border-radius: .25rem;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 1rem;
+}
+.site-header nav, .site-footer nav, .site-actions { display: flex; flex-wrap: wrap; gap: .7rem 1.4rem; }
+.site-header nav, .site-footer { color: var(--site-muted); font-size: .9rem; }
+.site-header a:hover, .site-footer a:hover { color: var(--site-accent); }
+.site-footer { border-top: 1px solid var(--site-line); }
+.site-shell { padding-block: clamp(2rem, 5vw, 4.5rem) 5rem; }
+.site-intro { max-width: 48rem; }
+.home-intro { margin-bottom: clamp(1.6rem, 4vw, 2.8rem); }
+.site-intro h1 {
+  font-size: clamp(2.75rem, 8vw, 6rem);
+  line-height: 1;
+  letter-spacing: -.065em;
+  font-weight: 720;
+  text-wrap: balance;
+}
+.site-intro p:not(.site-label), .site-copy, .site-columns p {
+  max-width: 62ch;
+  margin-top: 1.25rem;
+  color: var(--site-muted);
+  font-size: 1.1rem;
+  line-height: 1.65;
+}
+.game-intro { margin-top: 1.75rem; }
+.site-label { color: var(--site-accent); margin-bottom: .9rem; font-size: .9rem; }
+.site-section { margin-top: clamp(2.5rem, 6vw, 4.5rem); }
+.site-section h2 { font-size: 1.45rem; font-weight: 650; margin-bottom: 1rem; }
+.site-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+  margin-bottom: 1rem;
+}
+.site-section-heading h2 { margin-bottom: 0; }
+.site-feature, .realm-feature, .game-lead-illustrated {
+  display: grid;
+  grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr);
+  align-items: center;
+}
+.site-feature, .realm-feature {
+  overflow: hidden;
+  background: var(--site-panel);
+  border: 1px solid var(--site-line);
+  border-radius: .65rem;
+}
+.home-feature .feature-copy, .realm-feature > div:first-child {
+  padding: clamp(1.4rem, 4vw, 3.1rem);
+}
+.home-feature h2, .realm-feature h2 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: clamp(2.35rem, 5vw, 4rem);
+  font-weight: 720;
+  line-height: 1;
+  letter-spacing: -.055em;
+}
+.feature-copy p:not(.site-label), p.feature-copy {
+  margin-top: 1rem;
+  color: var(--site-muted);
+  line-height: 1.55;
+}
+.feature-copy .site-button, .realm-feature > div > a {
+  margin-top: 1.25rem;
+}
+.feature-image, .game-cover, .game-tile-image {
+  position: relative;
+  overflow: hidden;
+}
+.feature-image { height: 100%; min-height: 21rem; }
+.feature-image img, .game-cover img, .game-tile-image img { object-fit: cover; }
+.realm-feature {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  background: #1d2621;
+  border-color: #39483d;
+}
+.realm-art { display: grid; place-items: center; align-self: stretch; }
+.realm-art img { width: min(100%, 32rem); height: auto; }
+.realm-feature h1 { font-size: clamp(2.75rem, 7vw, 5.4rem); }
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+.game-directory .game-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.game-grid a {
+  position: relative;
+  display: grid;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .65rem;
+  height: 100%;
+  padding-bottom: 1.1rem;
+  overflow: hidden;
+  background: var(--site-panel);
+  border: 1px solid var(--site-line);
+  border-radius: .55rem;
+}
+.game-grid a:hover { border-color: var(--site-accent); }
+.game-tile-image { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+.game-grid strong { grid-column: 1; padding: .15rem 0 0 1rem; font-size: 1.15rem; line-height: 1.2; }
+.game-grid small { display: block; margin-top: .4rem; color: var(--site-accent); font-size: .79rem; font-weight: 500; }
+.game-grid a > span:not([aria-hidden]) { grid-column: 1 / -1; padding-inline: 1rem; color: var(--site-muted); font-size: .94rem; }
+.game-grid a > span[aria-hidden] { grid-column: 2; grid-row: 2; padding-right: 1rem; color: var(--site-accent); }
+.game-lead { margin-top: 1.5rem; }
+.game-lead .game-intro { margin-top: 0; }
+.game-lead-illustrated { gap: clamp(1.5rem, 5vw, 4rem); }
+.game-cover { aspect-ratio: 4 / 3; border-radius: .6rem; background: var(--site-panel); }
+.site-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 2.5rem; }
+.site-columns section { border-top: 1px solid var(--site-line); padding-top: 1.1rem; }
+.site-columns p { margin-top: .5rem; }
+.site-columns code { color: var(--site-accent); }
+.plugin-lead {
+  background: var(--site-panel);
+  border: 1px solid var(--site-line);
+  border-radius: .65rem;
+  padding: clamp(1.4rem, 4vw, 2.6rem);
+}
+.plugin-lead h2 { font-size: 2rem; margin-bottom: 0; }
+.plugin-lead .site-copy { margin-top: .75rem; }
+.plugin-details, .plugin-faq { margin-top: 2rem; }
+.site-columns h3, .plugin-faq h3 { font-size: 1.12rem; font-weight: 650; }
+.plugin-details ul {
+  margin-top: .75rem;
+  list-style: disc;
+  padding-left: 1.2rem;
+  color: var(--site-muted);
+  line-height: 1.65;
+}
+.plugin-faq h3 { margin-bottom: .75rem; }
+.plugin-faq details { border-top: 1px solid var(--site-line); padding-block: .8rem; }
+.plugin-faq summary { cursor: pointer; }
+.plugin-faq details p { max-width: 65ch; margin-top: .5rem; color: var(--site-muted); }
+.site-rows { border-top: 1px solid var(--site-line); }
+.site-rows li { border-bottom: 1px solid var(--site-line); }
+.site-rows a {
+  display: grid;
+  grid-template-columns: minmax(11rem, 1fr) minmax(0, 1.65fr) auto;
+  align-items: center;
+  gap: .35rem 1.5rem;
+  padding-block: .95rem;
+}
+.site-rows a:hover { background: #191f22; }
+.site-rows strong { font-size: 1.05rem; font-weight: 650; }
+.site-rows small { display: block; margin-top: .2rem; color: var(--site-accent); font-size: .78rem; font-weight: 500; }
+.site-rows span { color: var(--site-muted); }
+.site-rows span[aria-hidden] { color: var(--site-accent); }
+.site-actions { margin-top: 1.5rem; gap: .75rem; }
+.home-intro .site-button, .game-intro > .site-button { margin-top: 1.5rem; }
+.site-button {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2.8rem;
+  padding: .55rem 1rem;
+  border: 1px solid var(--site-accent);
+  border-radius: .35rem;
+  background: var(--site-accent);
+  color: #101315;
+  font-weight: 650;
+}
+.site-button-secondary { background: transparent; color: var(--site-accent); }
+.site-button:hover { filter: brightness(1.12); }
+.site-back { display: inline-block; color: var(--site-accent); }
+.site-copy + .site-back { margin-top: 1rem; }
+.site-back:hover, .site-copy a { text-decoration: underline; }
+.site-copy a { color: var(--site-accent); }
+.game-details ul { list-style: disc; padding-left: 1.35rem; color: var(--site-muted); }
+.game-details li + li { margin-top: .45rem; }
+.site-shell a:focus-visible, .site-header a:focus-visible, .site-footer a:focus-visible {
+  outline: 2px solid var(--site-accent);
+  outline-offset: 3px;
+}
+@media (max-width: 38rem) {
+  .site-rows a { grid-template-columns: minmax(0, 1fr) auto; }
+  .site-rows a > span:not([aria-hidden]) { grid-column: 1; grid-row: 2; }
+  .site-rows a > span[aria-hidden] { grid-column: 2; grid-row: 1; }
+}
+@media (max-width: 56rem) {
+  .game-directory .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 45rem) {
+  .site-feature, .realm-feature, .game-lead-illustrated, .site-columns { grid-template-columns: minmax(0, 1fr); }
+  .feature-image { min-height: 0; aspect-ratio: 16 / 9; }
+  .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .site-header nav { gap: .6rem 1.05rem; }
+  .realm-art img { width: min(85%, 24rem); }
+}
+@media (max-width: 32.5rem) {
+  .game-grid, .game-directory .game-grid { grid-template-columns: minmax(0, 1fr); }
+}
