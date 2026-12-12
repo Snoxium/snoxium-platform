@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = { title: "About" };
 
 export default function AboutPage() {
   return (
@@ -8,9 +11,9 @@ export default function AboutPage() {
         <p>Snoxium Games is an independent game studio. You can play Runalong on iPhone and Android, or find Cleanup Club, Steal a Box and Slashbound on Roblox.</p>
         <p>We also build the Stardew Minecraft network, server plugins like SnxTeams and <Link className="site-back" href="/realm-cart">Realm Cart</Link>, a store platform for Minecraft servers.</p>
       </header>
-      <section className="site-section">
+      <section className="site-section" id="contact">
         <h2>Get in touch</h2>
-        <p className="site-copy">For game feedback or help with a Minecraft plugin, <a href="https://discord.gg/4sjDgwQNgj">join our Discord</a>.</p>
+        <p className="site-copy">For Runalong support, email <a href="mailto:support@stardew.net">support@stardew.net</a>. For SnxTeams, see <Link href="/minecraft/plugins">plugin support</Link>.</p>
         <Link className="site-back" href="/games">See all games →</Link>
       </section>
     </div>

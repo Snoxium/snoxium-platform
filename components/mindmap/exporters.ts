@@ -226,7 +226,11 @@ export function mapSVG(project: MMProject): { svg: string; width: number; height
   const edges = Object.values(project.edges).filter(e => e.worldId === project.currentWorldId && visible.has(e.from) && visible.has(e.to)).map(e => {
     const a = project.nodes[e.from], b = project.nodes[e.to];
     const shape = bezierPoints(nearestAnchor(a, { x: b.x + b.w / 2, y: b.y + b.h / 2 }), nearestAnchor(b, { x: a.x + a.w / 2, y: a.y + a.h / 2 }), e.style ?? "bezier");
-    return `<path d="${shape.d}" stroke="${xml(e.color ?? "#94a3b8")}" stroke-width="2" fill="none"/>` + (e.label ? `<text x="${shape.mid.x}" y="${shape.mid.y - 10}" fill="#e4e4e7" font-size="12" text-anchor="middle">${xml(e.label)}</text>` : "");
+    const width = typeof e.thickness === "number" && Number.isFinite(e.thickness) && e.thickness > 0 ? e.thickness : 2;
+    const dash = e.dashed ? ' stroke-dasharray="6 4"' : "";
+    const start = e.direction === "back" || e.direction === "both" ? ' marker-start="url(#mm-export-arrow)"' : "";
+    const end = e.direction === "none" || e.direction === "back" ? "" : ' marker-end="url(#mm-export-arrow)"';
+    return `<path d="${shape.d}" stroke="${xml(e.color ?? "#94a3b8")}" stroke-width="${width}" fill="none"${dash}${start}${end}/>` + (e.label ? `<text x="${shape.mid.x}" y="${shape.mid.y - 10}" fill="#e4e4e7" font-size="12" text-anchor="middle">${xml(e.label)}</text>` : "");
   }).join("");
   const cards = nodes.map(n => {
     const background = `<rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="${n.shape === "document" ? 2 : n.shape === "pill" ? 32 : 14}" fill="${xml(n.color?.fill ?? "#181826")}" stroke="${xml(n.color?.stroke ?? "#475569")}"/>`;
@@ -243,7 +247,8 @@ export function mapSVG(project: MMProject): { svg: string; width: number; height
     }
     return `<g>${background}` + wrapped.slice(0, Math.max(1, Math.floor((n.h - 22) / 21))).map((line, i) => `<text x="${n.x + 16}" y="${n.y + 27 + i * 21}" fill="${xml(n.color?.text ?? "#e4e4e7")}" font-size="${i ? 12 : n.font?.size ?? 15}" font-weight="${i ? 400 : 600}">${xml(line)}</text>`).join("") + `</g>`;
   }).join("");
-  return { width, height, svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${x} ${y} ${width} ${height}" font-family="Arial,sans-serif"><rect x="${x}" y="${y}" width="${width}" height="${height}" fill="#090c15"/>${edges}${cards}</svg>` };
+  const marker = '<defs><marker id="mm-export-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 Z" fill="#94a3b8"/></marker></defs>';
+  return { width, height, svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${x} ${y} ${width} ${height}" font-family="Arial,sans-serif">${marker}<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="#090c15"/>${edges}${cards}</svg>` };
 }
 
 export async function exportMapImage(project: MMProject, kind: "svg" | "png") {

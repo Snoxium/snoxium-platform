@@ -58,6 +58,32 @@ assert.doesNotThrow(()=>actions.importJSON(actions.exportJSON()));
 const bad=JSON.parse(actions.exportJSON());bad.nodes[copy].linkPreviews[url].image='javascript:alert(1)';assert.throws(()=>actions.importJSON(JSON.stringify(bad)));
 });
 
+test('image exports keep the connection width, dash pattern and arrow directions', () => {
+  const { mapSVG } = require('../components/mindmap/exporters.ts');
+  const project = JSON.parse(actions.exportJSON());
+  const worldId = project.currentWorldId;
+  const [from, to] = Object.values(project.nodes).filter(node => node.worldId === worldId);
+  const line = { id: 'export-edge', worldId, from: from.id, to: to.id, thickness: 5, dashed: true, color: '#123456' };
+  const directions = [
+    [undefined, false, true],
+    ['forward', false, true],
+    ['back', true, false],
+    ['both', true, true],
+    ['none', false, false],
+  ];
+  for (const [direction, hasStart, hasEnd] of directions) {
+    project.edges = { [line.id]: { ...line, direction } };
+    const { svg } = mapSVG(project);
+    const path = svg.match(/<path\b[^>]*stroke="#123456"[^>]*>/)?.[0];
+    assert.ok(path);
+    assert.match(svg, /<marker id="mm-export-arrow"/);
+    assert.match(path, /stroke-width="5"/);
+    assert.match(path, /stroke-dasharray="6 4"/);
+    assert.equal(path.includes('marker-start="url(#mm-export-arrow)"'), hasStart);
+    assert.equal(path.includes('marker-end="url(#mm-export-arrow)"'), hasEnd);
+  }
+});
+
 test('glass finish and background alpha survive duplication and JSON backups',()=>{
 const id=actions.createNodeAt(0,0,{title:'Glass sample'});
 actions.updateNode(id,{glass:false,color:{fill:'#22d3ee66',stroke:'#22d3ee'}});

@@ -4,15 +4,32 @@ require.extensions['.ts'] = (mod, filename) => mod._compile(ts.transpileModule(f
 const { test, after } = require('node:test');
 const assert = require('node:assert/strict');
 const storage = new Map();
+const storageKey = 'snoxium.mindmap.v1';
+const recoveryKey = `${storageKey}.recovery`;
+const autosaveKey = 'snoxium.mindmap.autosave';
+const storePath = require.resolve('../components/mindmap/store.ts');
 let storageFails = false;
-global.window = { addEventListener() {} };
-global.document = { addEventListener() {}, visibilityState: 'visible' };
 global.localStorage = { getItem: key => storage.get(key) ?? null, setItem(key, value) { if (storageFails) throw new Error('QuotaExceededError'); storage.set(key, value); } };
-const { actions, getState, beginUndoGroup, endUndoGroup } = require('../components/mindmap/store.ts');
+function openStore() {
+ const windowEvents = {}, documentEvents = {};
+ global.window = { addEventListener: (event, callback) => { windowEvents[event] = callback; } };
+ global.document = { addEventListener: (event, callback) => { documentEvents[event] = callback; }, visibilityState: 'visible' };
+ delete require.cache[storePath];
+ return { ...require(storePath), windowEvents, documentEvents };
+}
+let actions, getState, setViewportSize, beginUndoGroup, endUndoGroup;
+const initial = openStore();
 const { parseProject } = require('../components/mindmap/validation.ts');
 const { mapSVG } = require('../components/mindmap/exporters.ts');
-const fresh = JSON.parse(actions.exportJSON()); fresh.settings.autoSave = false;
-const reset = () => { storageFails = false; actions.importJSON(JSON.stringify(fresh)); };
+const fresh = JSON.parse(initial.actions.exportJSON()); fresh.settings.autoSave = false;
+const reset = (map = fresh) => {
+ storageFails = false;
+ storage.clear();
+ storage.set(storageKey, JSON.stringify(map));
+ const tab = openStore();
+ ({ actions, getState, setViewportSize, beginUndoGroup, endUndoGroup } = tab);
+ return tab;
+};
 after(() => { delete global.window; delete global.document; delete global.localStorage; });
 
 test('invalid imports leave project and saved map unchanged', () => {
@@ -74,4 +91,117 @@ test('SVG export escapes user text and is independent of viewport camera', () =>
  reset(); const id=Object.keys(getState().project.nodes)[0]; actions.updateNode(id,{title:'<script>"&'});
  const before = mapSVG(getState().project); actions.setCamera(-5000,3000,0.2); const after = mapSVG(getState().project);
  assert.equal(before.svg,after.svg); assert.ok(before.width > 0 && before.height > 0); assert.ok(!before.svg.includes('<script>')); assert.ok(before.svg.includes('&lt;script&gt;'));
+});
+
+test('a stale tab cannot overwrite another tab’s saved work', () => {
+ const first = reset();
+ const second = openStore();
+ const id = first.actions.createNodeAt(100, 100, { title: 'First tab work' });
+ assert.equal(first.actions.saveNow(), true);
+
+ second.actions.setProjectName('Second tab work');
+ assert.equal(second.actions.saveNow(), false);
+ assert.match(second.getState().saveError, /another tab/i);
+ assert.equal(second.getState().dirty, true);
+ assert.equal(second.getState().project.name, 'Second tab work');
+ assert.ok(JSON.parse(storage.get(storageKey)).nodes[id]);
+ assert.equal(JSON.parse(storage.get(storageKey)).name, fresh.name);
+});
+
+test('a clean tab follows saved edits and a camera-only edit does not block another save', () => {
+ const first = reset();
+ const second = openStore();
+ second.actions.nudgeCamera(50, 20);
+ const id = first.actions.createNodeAt(100, 100, { title: 'First tab work' });
+ assert.equal(first.actions.saveNow(), true);
+ second.windowEvents.storage({ key: storageKey, storageArea: global.localStorage });
+ assert.ok(second.getState().project.nodes[id]);
+ assert.equal(second.getState().dirty, false);
+
+ first.actions.nudgeCamera(90, 40);
+ assert.equal(first.actions.saveNow(), true);
+ second.actions.setProjectName('Second tab work');
+ assert.equal(second.actions.saveNow(), true);
+ assert.ok(JSON.parse(storage.get(storageKey)).nodes[id]);
+ assert.equal(JSON.parse(storage.get(storageKey)).name, 'Second tab work');
+});
+
+test('Autosave off cancels its timer, survives reload, and makes imports wait for Save now', async () => {
+ const tab = reset({ ...fresh, settings: { ...fresh.settings, autoSave: true, autoSaveIntervalMs: 500 } });
+ const original = storage.get(storageKey);
+ actions.setProjectName('Pending edit');
+ actions.updateSettings({ autoSave: false });
+ global.document.visibilityState = 'hidden';
+ tab.documentEvents.visibilitychange();
+ tab.windowEvents.pagehide();
+ tab.windowEvents.beforeunload();
+ await new Promise(resolve => setTimeout(resolve, 550));
+ assert.equal(storage.get(storageKey), original);
+ assert.equal(storage.get(autosaveKey), 'false');
+
+ const reloaded = openStore();
+ assert.equal(reloaded.getState().project.settings.autoSave, false);
+ reloaded.actions.importJSON(JSON.stringify({ ...fresh, name: 'Imported map', settings: { ...fresh.settings, autoSave: true } }));
+ assert.equal(reloaded.getState().project.settings.autoSave, false);
+ assert.equal(reloaded.getState().dirty, true);
+ assert.equal(storage.get(storageKey), original);
+ assert.equal(reloaded.actions.saveNow(), true);
+ assert.equal(JSON.parse(storage.get(storageKey)).name, 'Imported map');
+});
+
+test('Fit saves and reopens wide maps and legacy fitted zooms', () => {
+ reset();
+ setViewportSize(900, 640);
+ const id = actions.createNodeAt(20000, 0, { title: 'Distant node' });
+ actions.resetCamera();
+ assert.ok(getState().camera.zoom > 0 && getState().camera.zoom < 0.05);
+ assert.equal(actions.saveNow(), true);
+ assert.ok(parseProject(actions.exportJSON()).nodes[id]);
+ const reloaded = openStore();
+ assert.ok(reloaded.getState().project.nodes[id]);
+ const oldZoom = reloaded.getState().camera.zoom;
+ reloaded.actions.setZoom(oldZoom * 1.1);
+ assert.equal(reloaded.getState().camera.zoom, oldZoom * 1.1);
+
+ setViewportSize(0, 0);
+ const camera = getState().camera;
+ actions.resetCamera();
+ assert.deepEqual(getState().camera, camera);
+ const invalid = JSON.parse(actions.exportJSON());
+ invalid.worlds[invalid.currentWorldId].camera.zoom = 0;
+ assert.throws(() => parseProject(JSON.stringify(invalid)));
+});
+
+test('a previous recovery file remains available after a valid map has been saved', () => {
+ reset();
+ const backup = JSON.stringify({ ...fresh, name: 'Original recovery' });
+ storage.set(recoveryKey, backup);
+ const reloaded = openStore();
+ assert.equal(reloaded.getState().project.name, fresh.name);
+ assert.equal(reloaded.getState().recoveryRaw, backup);
+});
+
+test('Undo and Redo keep selections in the visible world and Delete ignores other worlds', () => {
+ reset();
+ const root = getState().project.rootWorldId;
+ const rootNode = Object.values(getState().project.nodes)[0].id;
+ const rootEdge = Object.values(getState().project.edges)[0].id;
+ const child = Object.values(getState().project.nodes).find(node => node.childWorldId).childWorldId;
+ actions.enterWorld(child);
+ actions.createNodeAt(0, 0);
+ actions.enterWorld(root);
+ actions.selectNode(rootNode);
+ actions.undo();
+ assert.equal(getState().project.currentWorldId, child);
+ assert.deepEqual(getState().ui.selectedNodeIds, []);
+ assert.equal(getState().ui.inspectorOpen, false);
+ actions.deleteNodes([rootNode]);
+ actions.deleteEdges([rootEdge]);
+ assert.ok(getState().project.nodes[rootNode]);
+ assert.ok(getState().project.edges[rootEdge]);
+
+ actions.selectNode(rootNode);
+ actions.redo();
+ assert.deepEqual(getState().ui.selectedNodeIds, []);
+ assert.equal(getState().ui.inspectorOpen, false);
 });

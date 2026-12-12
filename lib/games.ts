@@ -13,6 +13,9 @@ export type Game = {
   appStoreUrl?: string;
 };
 
+export const STARDEW_GENS_URL = "https://stardewgens.stardew.net/";
+export const STARDEW_NEXUS_WIKI_URL = "https://wiki.stardew.net/";
+
 export const RUNALONG = {
   slug: "runalong",
   artwork: "/art/runalong.webp",
@@ -92,13 +95,10 @@ export const GAMES: Game[] = [
     name: "Stardew",
     platform: "Minecraft",
     status: "Server project",
-    summary: "The Minecraft network behind Stardew Nexus and Stardew Gens.",
-    description: "Stardew Nexus and Stardew Gens are part of the same Minecraft network. Upgrade generators, trade with other players and carry your progress between connected servers.",
-    detailsTitle: "Across the network",
-    features: [
-      "Shared economy and persistent player profiles.",
-      "Community events and multiplayer activities."
-    ]
+    summary: "A Minecraft factory server and a space-themed project in development.",
+    description: "Build a factory with generators, conveyors and storage in Stardew Gens. Stardew Nexus, our separate space-themed server, is offline and in development.",
+    detailsTitle: "",
+    features: []
   },
   {
     slug: "lunar-fish",

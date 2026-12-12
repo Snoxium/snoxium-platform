@@ -18,7 +18,7 @@ export function parseProject(text: string): MMProject {
   for (const [id, world] of Object.entries(worlds)) {
     if (!record(world) || world.id !== id || typeof world.name !== "string") return fail();
     if (world.camera != null && (!record(world.camera) || !finite(world.camera.x) ||
-      !finite(world.camera.y) || !finite(world.camera.zoom) || world.camera.zoom < 0.05 || world.camera.zoom > 12)) return fail();
+      !finite(world.camera.y) || !finite(world.camera.zoom) || world.camera.zoom <= 0 || world.camera.zoom > 12)) return fail();
     const visited = new Set([id]);
     let parent = world.parentWorldId;
     while (parent != null) {

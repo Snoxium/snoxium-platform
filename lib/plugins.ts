@@ -21,7 +21,7 @@ export type Plugin = {
   openSource: boolean;
   drmFree: boolean;
   unobfuscated: boolean;
-  supportUrl: string;
+  supportUrl?: string;
   buyUrl: string;
   author: string;
   features: {
@@ -72,7 +72,7 @@ const FEATURED: Plugin = {
   openSource: false,
   drmFree: true,
   unobfuscated: true,
-  supportUrl: "https://discord.gg/4sjDgwQNgj",
+  supportUrl: "https://builtbybit.com/help/users/purchases/contact-creator/",
   buyUrl: "https://builtbybit.com/resources/teams-plugin.86753/",
   author: "Snox",
   features: [
@@ -150,7 +150,7 @@ const FEATURED: Plugin = {
     },
     {
       q: "How do I get support?",
-      a: "Join the Snoxium support Discord from the link on the resource page — lifetime standard support is included with every purchase.",
+      a: "If you bought SnxTeams, sign in to BuiltByBit and choose Get resource support next to SnxTeams on your Licenses page. For questions before buying, use Start conversation on the creator’s BuiltByBit profile.",
     },
   ],
   requirements: [
@@ -201,7 +201,6 @@ const UPCOMING: Plugin[] = [
     openSource: false,
     drmFree: true,
     unobfuscated: true,
-    supportUrl: "https://discord.gg/4sjDgwQNgj",
     buyUrl: "#",
     author: "Snox",
     features: [
@@ -254,7 +253,6 @@ const UPCOMING: Plugin[] = [
     openSource: false,
     drmFree: true,
     unobfuscated: true,
-    supportUrl: "https://discord.gg/4sjDgwQNgj",
     buyUrl: "#",
     author: "Snox",
     features: [

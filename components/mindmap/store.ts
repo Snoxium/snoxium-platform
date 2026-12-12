@@ -20,6 +20,8 @@ import { parseProject } from "./validation";
 
 const STORAGE_KEY = "snoxium.mindmap.v1";
 const SNAPSHOT_KEY = "snoxium.mindmap.snapshots.v1";
+const AUTOSAVE_KEY = "snoxium.mindmap.autosave";
+const RECOVERY_KEY = `${STORAGE_KEY}.recovery`;
 const MAX_HISTORY = 200;
 
 export interface StoreShape {
@@ -269,27 +271,46 @@ let recoveryRaw: string | null = null;
 let preserveStoredMap = false;
 let loadError: string | null = null;
 let needsInitialFit = false;
+let savedProjectRaw: string | null = null;
+let savedProjectIsValid = false;
+let autoSavePreference: boolean | undefined;
+
+function applyAutoSavePreference(project: MMProject) {
+  if (autoSavePreference !== undefined) project.settings.autoSave = autoSavePreference;
+  return project;
+}
 
 function loadProject(): MMProject {
   if (typeof window === "undefined") return seededProject();
   try {
+    const preference = localStorage.getItem(AUTOSAVE_KEY);
+    if (preference === "true" || preference === "false") autoSavePreference = preference === "true";
+    recoveryRaw = localStorage.getItem(RECOVERY_KEY);
     const raw = localStorage.getItem(STORAGE_KEY);
+    savedProjectRaw = raw;
     if (raw) {
-      try { return parseProject(raw); }
+      try {
+        const project = parseProject(raw);
+        savedProjectIsValid = true;
+        return applyAutoSavePreference(project);
+      }
       catch {
         recoveryRaw = raw;
-        try { localStorage.setItem(`${STORAGE_KEY}.recovery`, raw); }
+        try { localStorage.setItem(RECOVERY_KEY, raw); }
         catch { preserveStoredMap = true; }
         loadError = "Your saved map could not be read. Its original data has been kept; download the recovery file before starting again.";
         needsInitialFit = true;
-        return seededProject();
+        return applyAutoSavePreference(seededProject());
       }
     }
   } catch { loadError = "Browser storage is unavailable. Download backups to keep your map."; }
-  const fresh = seededProject();
+  const fresh = applyAutoSavePreference(seededProject());
   needsInitialFit = true;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+    const raw = JSON.stringify(fresh);
+    localStorage.setItem(STORAGE_KEY, raw);
+    savedProjectRaw = raw;
+    savedProjectIsValid = true;
   } catch {}
   return fresh;
 }
@@ -369,22 +390,104 @@ function emit() {
 }
 
 let autoSaveTimer: ReturnType<typeof setTimeout> | null = null;
+let contentDirty = false;
+
+function cancelAutoSave() {
+  if (autoSaveTimer !== null) clearTimeout(autoSaveTimer);
+  autoSaveTimer = null;
+}
+
 function scheduleAutoSave() {
-  if (!store.project.settings.autoSave) return;
-  if (autoSaveTimer) clearTimeout(autoSaveTimer);
-  autoSaveTimer = setTimeout(() => {
-    persist();
-  }, store.project.settings.autoSaveIntervalMs ?? 2000);
+  cancelAutoSave();
+  if (typeof window === "undefined" || !store.dirty || !store.project.settings.autoSave) return;
+  autoSaveTimer = setTimeout(saveAutomatically, store.project.settings.autoSaveIntervalMs);
+}
+
+function saveAutomatically() {
+  if (store.dirty && store.project.settings.autoSave) persist();
+}
+
+function setProject(project: MMProject, keepSelection = false) {
+  const sameWorld = store.project.currentWorldId === project.currentWorldId;
+  const worldId = project.currentWorldId;
+  store.project = applyAutoSavePreference(project);
+  store.camera = project.worlds[worldId]?.camera ?? { x: 0, y: 0, zoom: 1 };
+  const selectedNodeIds = keepSelection && sameWorld
+    ? store.ui.selectedNodeIds.filter(id => project.nodes[id]?.worldId === worldId && !project.nodes[id].hidden)
+    : [];
+  const selectedEdgeIds = keepSelection && sameWorld
+    ? store.ui.selectedEdgeIds.filter(id => project.edges[id]?.worldId === worldId)
+    : [];
+  store.ui = {
+    ...store.ui,
+    selectedNodeIds,
+    selectedEdgeIds,
+    inspectorOpen: store.ui.inspectorOpen && (selectedNodeIds.length > 0 || selectedEdgeIds.length > 0),
+    tempEdge: undefined,
+    connectFromId: undefined,
+    connectAwaitFirst: false,
+    marquee: undefined,
+  };
+}
+
+function savedContent(project: MMProject) {
+  // Canvas position and the Autosave switch do not change the map's contents.
+  const worlds = Object.values(project.worlds).map(world => ({ ...world, camera: undefined, updated: undefined }));
+  return JSON.stringify({
+    ...project,
+    worlds,
+    currentWorldId: undefined,
+    updated: undefined,
+    settings: { ...project.settings, autoSave: undefined },
+  });
+}
+
+function syncStoredProject(raw: string | null): "current" | "loaded" | "conflict" {
+  if (raw === savedProjectRaw) return "current";
+  if (raw !== null) {
+    try {
+      const project = parseProject(raw);
+      if (savedProjectIsValid && savedProjectRaw !== null && savedContent(project) === savedContent(parseProject(savedProjectRaw))) {
+        savedProjectRaw = raw;
+        return "current";
+      }
+      if (!preserveStoredMap && !contentDirty && !undoSessionToken) {
+        setProject(project);
+        savedProjectRaw = raw;
+        savedProjectIsValid = true;
+        cancelAutoSave();
+        undoStack.length = 0;
+        redoStack.length = 0;
+        store.needsInitialFit = false;
+        store.saveError = null;
+        store.dirty = false;
+        emit();
+        return "loaded";
+      }
+    } catch {
+      // Leave the active map intact if the other tab's saved data cannot be read.
+    }
+  }
+  store.saveError = "Another tab changed the saved map. Export JSON to keep your edits, then reload to open the saved map.";
+  emit();
+  return "conflict";
 }
 
 function persist() {
   if (typeof window === "undefined") return false;
+  cancelAutoSave();
   try {
     if (preserveStoredMap) throw new Error("Preserve recovery data");
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(store.project));
+    const sync = syncStoredProject(localStorage.getItem(STORAGE_KEY));
+    if (sync !== "current") return sync === "loaded";
+    const raw = JSON.stringify(store.project);
+    localStorage.setItem(STORAGE_KEY, raw);
+    savedProjectRaw = raw;
+    savedProjectIsValid = true;
     store.saveError = store.recoveryRaw ? loadError : null;
     store.lastSavedAt = Date.now();
     store.dirty = false;
+    contentDirty = false;
     emit();
     return true;
   } catch {
@@ -394,9 +497,12 @@ function persist() {
   }
 }
 
-function notify() {
+function notify(viewOnly = false) {
+  if (!viewOnly) {
+    contentDirty = true;
+    store.project.updated = Date.now();
+  }
   store.dirty = true;
-  store.project.updated = Date.now();
   scheduleAutoSave();
   emit();
 }
@@ -461,15 +567,14 @@ export function worldNodesBoundingBox() {
 
 export const actions = {
   setCamera(x: number, y: number, zoom: number) {
+    if (![x, y, zoom].every(Number.isFinite) || zoom <= 0 || zoom > 12) return;
     store.camera = { x, y, zoom };
     const w = store.project.worlds[store.project.currentWorldId];
     if (w) {
       w.camera = { x, y, zoom };
       w.updated = Date.now();
     }
-    store.dirty = true;
-    scheduleAutoSave();
-    emit();
+    notify(true);
   },
   nudgeCamera(dx: number, dy: number) {
     actions.setCamera(
@@ -515,6 +620,7 @@ export const actions = {
     const viewport = viewportSizeRef.current;
     const vw = viewport?.w ?? 1200;
     const vh = viewport?.h ?? 800;
+    if (vw <= 0 || vh <= 0) return;
     const scale = Math.min(vw / Math.max(1, w), vh / Math.max(1, h), maxZoom);
     const nx = -x * scale + (vw - w * scale) / 2;
     const ny = -y * scale + (vh - h * scale) / 2;
@@ -527,7 +633,7 @@ export const actions = {
     viewport?: { w: number; h: number },
   ) {
     const { x, y, zoom } = store.camera;
-    const vz = clamp(newZoom, 0.05, 12);
+    const vz = clamp(newZoom, Math.min(0.05, zoom), 12);
     const ratio = vz / zoom;
     void viewport;
     const nx = sx - (sx - x) * ratio;
@@ -657,10 +763,12 @@ export const actions = {
     notify();
   },
   deleteNodes(ids: string[]) {
-    if (!ids.length) return;
+    const { currentWorldId, nodes } = store.project;
+    const localIds = ids.filter(id => nodes[id]?.worldId === currentWorldId);
+    if (!localIds.length) return;
     pushUndo();
-    const setIds = new Set(ids);
-    for (const id of ids) delete store.project.nodes[id];
+    const setIds = new Set(localIds);
+    for (const id of localIds) delete nodes[id];
     for (const e of Object.values(store.project.edges)) {
       if (setIds.has(e.from) || setIds.has(e.to)) delete store.project.edges[e.id];
     }
@@ -773,9 +881,11 @@ export const actions = {
     notify();
   },
   deleteEdges(ids: string[]) {
-    if (!ids.length) return;
+    const { currentWorldId, edges } = store.project;
+    const localIds = ids.filter(id => edges[id]?.worldId === currentWorldId);
+    if (!localIds.length) return;
     pushUndo();
-    for (const id of ids) delete store.project.edges[id];
+    for (const id of localIds) delete edges[id];
     notify();
     actions.clearSelection();
   },
@@ -889,7 +999,7 @@ export const actions = {
     store.camera = w.camera ?? { x: 0, y: 0, zoom: 1 };
     actions.clearSelection();
     actions.cancelConnect();
-    notify();
+    notify(true);
   },
   leaveToParentWorld() {
     const cur = store.project.worlds[store.project.currentWorldId];
@@ -1009,18 +1119,32 @@ export const actions = {
     });
   },
   updateSettings(patch: Partial<MMProject["settings"]>) {
-    pushUndo();
-    store.project.settings = { ...store.project.settings, ...patch };
-    notify();
+    const { autoSave, ...settings } = patch;
+    if (Object.keys(settings).length) {
+      pushUndo();
+      store.project.settings = { ...store.project.settings, ...settings };
+      notify();
+    }
+    if (autoSave !== undefined) {
+      autoSavePreference = autoSave;
+      store.project.settings.autoSave = autoSave;
+      if (typeof window !== "undefined") {
+        try {
+          localStorage.setItem(AUTOSAVE_KEY, String(autoSave));
+        } catch {
+          store.saveError = "Could not save your Autosave preference in this browser.";
+        }
+      }
+      scheduleAutoSave();
+      emit();
+    }
   },
   undo() {
     undoSessionToken = null;
     const prev = undoStack.pop();
     if (!prev) return;
     redoStack.push(JSON.stringify(store.project));
-    store.project = JSON.parse(prev) as MMProject;
-    store.camera =
-      store.project.worlds[store.project.currentWorldId]?.camera ?? store.camera;
+    setProject(JSON.parse(prev) as MMProject, true);
     notify();
   },
   redo() {
@@ -1028,13 +1152,7 @@ export const actions = {
     const next = redoStack.pop();
     if (!next) return;
     undoStack.push(JSON.stringify(store.project));
-    store.project = JSON.parse(next) as MMProject;
-    store.camera =
-      store.project.worlds[store.project.currentWorldId]?.camera ?? {
-        x: 0,
-        y: 0,
-        zoom: 1,
-      };
+    setProject(JSON.parse(next) as MMProject, true);
     notify();
   },
   saveNow() {
@@ -1046,17 +1164,11 @@ export const actions = {
   importJSON(text: string) {
     const parsed = parseProject(text);
     pushUndo();
-    store.project = parsed;
+    parsed.settings.autoSave = store.project.settings.autoSave;
     preserveStoredMap = false;
-    store.ui = { ...store.ui, selectedNodeIds: [], selectedEdgeIds: [], tempEdge: undefined, connectFromId: undefined, connectAwaitFirst: false };
-    store.camera =
-      store.project.worlds[store.project.currentWorldId]?.camera ?? {
-        x: 0,
-        y: 0,
-        zoom: 1,
-      };
+    setProject(parsed);
     notify();
-    persist();
+    saveAutomatically();
   },
   takeSnapshot(name?: string) {
     if (typeof window === "undefined") return;
@@ -1099,20 +1211,14 @@ export const actions = {
     const snaps = actions.listSnapshots();
     const s = snaps.find((x) => x.id === id);
     if (!s) return;
+    const project = parseProject(s.data);
     pushUndo();
-    store.project = parseProject(s.data);
-    store.camera =
-      store.project.worlds[store.project.currentWorldId]?.camera ?? {
-        x: 0,
-        y: 0,
-        zoom: 1,
-      };
+    setProject(project);
     notify();
   },
   resetProject() {
     pushUndo();
-    store.project = seededProject();
-    store.camera = store.project.worlds[store.project.currentWorldId].camera!;
+    setProject(seededProject());
     notify();
   },
   setProjectName(name: string) {
@@ -1188,9 +1294,21 @@ export function setViewportSize(w: number, h: number) {
 }
 
 if (typeof window !== "undefined") {
-  window.addEventListener("beforeunload", () => { if (store.dirty) persist(); });
-  window.addEventListener("pagehide", () => { if (store.dirty) persist(); });
+  window.addEventListener("beforeunload", saveAutomatically);
+  window.addEventListener("pagehide", saveAutomatically);
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden" && store.dirty) persist();
+    if (document.visibilityState === "hidden") saveAutomatically();
+  });
+  window.addEventListener("storage", event => {
+    if (event.storageArea !== localStorage) return;
+    if (event.key === STORAGE_KEY || event.key === null) {
+      syncStoredProject(localStorage.getItem(STORAGE_KEY));
+    }
+    if (event.key === AUTOSAVE_KEY && (event.newValue === "true" || event.newValue === "false")) {
+      autoSavePreference = event.newValue === "true";
+      applyAutoSavePreference(store.project);
+      scheduleAutoSave();
+      emit();
+    }
   });
 }

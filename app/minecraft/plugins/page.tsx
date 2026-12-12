@@ -26,7 +26,7 @@ export default function MinecraftPluginsPage() {
           <p className="site-copy">Players can invite friends, set a team home and share items from one in-game menu. Server owners can enable team banking through Vault.</p>
           <div className="site-actions">
             <a className="site-button" href={plugin.buyUrl}>View on BuiltByBit <span aria-hidden>↗</span></a>
-            <a className="site-button site-button-secondary" href={plugin.supportUrl}>Ask on Discord <span aria-hidden>↗</span></a>
+            {plugin.supportUrl && <a className="site-button site-button-secondary" href={plugin.supportUrl}>How to contact the creator <span aria-hidden>↗</span></a>}
           </div>
         </div>
         <div className="site-columns plugin-details">

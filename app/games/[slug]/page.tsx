@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { GAMES, getGameBySlug } from "@/lib/games";
+import { GAMES, getGameBySlug, STARDEW_GENS_URL, STARDEW_NEXUS_WIKI_URL } from "@/lib/games";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -33,7 +33,12 @@ export default async function GamePage({ params }: Props) {
               <a className={game.appStoreUrl ? "site-button site-button-secondary" : "site-button"} href={game.playUrl}>{game.playLabel}</a>
             </div>
           )}
-          {game.slug === "stardew" && <Link className="site-button" href="/network">Stardew Network</Link>}
+          {game.slug === "stardew" && (
+            <div className="site-actions">
+              <a className="site-button" href={STARDEW_GENS_URL}>Visit Stardew Gens <span aria-hidden>↗</span></a>
+              <a className="site-button site-button-secondary" href={STARDEW_NEXUS_WIKI_URL}>Read the Nexus wiki <span aria-hidden>↗</span></a>
+            </div>
+          )}
         </header>
         {game.artwork && (
           <div className="game-cover">

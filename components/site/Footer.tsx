@@ -6,7 +6,7 @@ export function Footer() {
       <div className="site-footer-inner">
         <p>© {new Date().getFullYear()} Snoxium Games Ltd.</p>
         <nav aria-label="Footer">
-          <a href="https://discord.gg/4sjDgwQNgj">Discord</a>
+          <Link href="/about#contact">Contact</Link>
           <Link href="/privacy">Privacy</Link>
         </nav>
       </div>
