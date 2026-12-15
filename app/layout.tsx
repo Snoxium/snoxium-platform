@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Footer } from "@/components/site/Footer";
 import { Navbar } from "@/components/site/Navbar";
+import { siteName, siteOrigin, studioDescription } from "@/lib/site-seo";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -16,11 +17,11 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Snoxium",
-    template: "%s · Snoxium",
+    default: siteName,
+    template: "%s | Snoxium Games",
   },
-  metadataBase: new URL("https://www.snoxium.com"),
-  description: "Games, Minecraft plugins and Realm Cart from Snoxium Games, an independent game studio.",
+  metadataBase: new URL(siteOrigin),
+  description: studioDescription,
 };
 
 export default function RootLayout({

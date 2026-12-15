@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Mindmap",
   description:
     "A simple canvas for ideas, connections and nested worlds. Save locally and export a backup.",
+  robots: { index: false, follow: true },
 };
 
 export default function MindMapPage() {
@@ -25,10 +26,10 @@ export default function MindMapPage() {
         </div>
         <div className="hidden items-center gap-2 md:flex">
           <Link
-            href="/games"
+            href="/mindmap"
             className="rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-zinc-200 transition hover:bg-white/[0.06]"
           >
-            ← Back to site
+            ← Mindmap guide
           </Link>
         </div>
       </div>

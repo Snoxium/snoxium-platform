@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
 import Link from "next/link";
+import { pageMetadata } from "@/lib/site-seo";
 
-export const metadata: Metadata = { title: "About" };
+export const metadata = pageMetadata("/about", "About the Studio", "Meet the independent studio behind Runalong, Cleanup Club, Stardew Network, and Realm Cart. Find support and studio contact links.");
 
 export default function AboutPage() {
   return (

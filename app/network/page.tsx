@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { STARDEW_GENS_URL, STARDEW_NEXUS_WIKI_URL } from "@/lib/games";
+import { pageMetadata } from "@/lib/site-seo";
 
-export const metadata: Metadata = { title: "Stardew Network" };
+export const metadata = pageMetadata("/network", "Stardew Network – Minecraft Gens and Nexus", "Build a Minecraft factory with generators, conveyors and storage in Stardew Gens. Find out how to join or read about Stardew Nexus.");
 
 export default function NetworkPage() {
   return (
@@ -10,6 +10,7 @@ export default function NetworkPage() {
       <header className="site-intro">
         <h1>Stardew Network</h1>
         <p>Stardew Gens is our Minecraft factory server. Stardew Nexus, our space-themed server, is offline and in development.</p>
+        <p>On Stardew Gens you can build a factory with generators, conveyors and storage.</p>
       </header>
       <section className="site-section">
         <h2>Minecraft projects</h2>

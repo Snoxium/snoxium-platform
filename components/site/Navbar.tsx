@@ -5,7 +5,7 @@ const links = [
   { href: "/realm-cart", label: "Realm Cart" },
   { href: "/minecraft/plugins", label: "Plugins" },
   { href: "/network", label: "Network" },
-  { href: "/app/mindmap", label: "Mindmap" },
+  { href: "/mindmap", label: "Mindmap" },
   { href: "/about", label: "About" },
 ];
 

@@ -2,13 +2,21 @@ import Image from "next/image";
 import Link from "next/link";
 import { GameList } from "@/components/site/GameList";
 import { RealmCartFeature } from "@/components/site/RealmCart";
+import { StructuredData } from "@/components/site/StructuredData";
 import { GAMES, RUNALONG } from "@/lib/games";
+import { pageMetadata, siteName, siteUrl, studioDescription } from "@/lib/site-seo";
+
+export const metadata = pageMetadata("/", "Snoxium Games – Roblox, Mobile & Minecraft Projects", studioDescription);
 
 const robloxGames = GAMES.filter(game => game.platform === "Roblox" && game.playUrl);
 
 export default function Home() {
   return (
     <div className="site-shell site-home">
+      <StructuredData entities={[
+        { "@type": "Organization", "@id": siteUrl("/#studio"), name: siteName, legalName: "Snoxium Games Ltd.", url: siteUrl("/") },
+        { "@type": "WebSite", "@id": siteUrl("/#website"), name: siteName, alternateName: "Snoxium", url: siteUrl("/"), publisher: { "@id": siteUrl("/#studio") } },
+      ]} />
       <header className="site-intro home-intro">
         <h1>Snoxium Games</h1>
         <p>An independent studio making mobile and Roblox games, Minecraft plugins and Realm Cart.</p>
@@ -42,7 +50,7 @@ export default function Home() {
           <li><Link href="/games/plants-vs-food"><strong>Plants vs Food</strong><span>A Fortnite island in development.</span><span aria-hidden>→</span></Link></li>
           <li><Link href="/network"><strong>Stardew Network</strong><span>Our Minecraft server projects, Nexus and Gens.</span><span aria-hidden>→</span></Link></li>
           <li><Link href="/minecraft/plugins"><strong>Minecraft plugins</strong><span>Teams, shared storage and more for server owners.</span><span aria-hidden>→</span></Link></li>
-          <li><Link href="/app/mindmap"><strong>Mindmap</strong><span>A browser tool for mapping ideas and projects.</span><span aria-hidden>→</span></Link></li>
+          <li><Link href="/mindmap"><strong>Mindmap</strong><span>Map ideas in your browser and organise them into separate worlds.</span><span aria-hidden>→</span></Link></li>
         </ul>
       </section>
     </div>

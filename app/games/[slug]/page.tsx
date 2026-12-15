@@ -1,8 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { GAMES, getGameBySlug, STARDEW_GENS_URL, STARDEW_NEXUS_WIKI_URL } from "@/lib/games";
+import { notFound, permanentRedirect } from "next/navigation";
+import { GameList } from "@/components/site/GameList";
+import { StructuredData } from "@/components/site/StructuredData";
+import { GAMES, gamePath, getGameBySlug } from "@/lib/games";
+import { breadcrumbs, pageMetadata, siteUrl } from "@/lib/site-seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -12,15 +15,29 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const game = getGameBySlug((await params).slug);
-  return game ? { title: game.name, description: game.description, alternates: { canonical: `/games/${game.slug}` } } : {};
+  return game ? pageMetadata(gamePath(game), game.searchTitle, game.description, game.artwork ? { url: game.artwork, alt: `${game.name} game artwork` } : undefined) : {};
 }
 
 export default async function GamePage({ params }: Props) {
-  const game = getGameBySlug((await params).slug);
+  const { slug } = await params;
+  const game = getGameBySlug(slug);
   if (!game) notFound();
+  const path = gamePath(game);
+  if (path !== `/games/${slug}`) permanentRedirect(path);
+  const related = GAMES.filter(item => item.platform === game.platform && item.slug !== game.slug);
+
+  const entities: object[] = [breadcrumbs([{ name: "Games", path: "/games" }, { name: game.name, path }])];
+  if (game.playUrl) entities.push({
+    "@type": "VideoGame", "@id": siteUrl(`${path}#game`), name: game.name, url: siteUrl(path),
+    description: game.description, gamePlatform: game.appStoreUrl ? ["iOS", "Android"] : game.platform,
+    publisher: { "@id": siteUrl("/#studio") },
+    sameAs: [game.playUrl, ...(game.appStoreUrl ? [game.appStoreUrl] : [])],
+    ...(game.artwork ? { image: siteUrl(game.artwork) } : {}),
+  });
 
   return (
     <div className="site-shell">
+      <StructuredData entities={entities} />
       <Link href="/games" className="site-back">← All games</Link>
       <div className={game.artwork ? "game-lead game-lead-illustrated" : "game-lead"}>
         <header className="site-intro game-intro">
@@ -31,12 +48,6 @@ export default async function GamePage({ params }: Props) {
             <div className="site-actions" role="group" aria-label="Where to play">
               {game.appStoreUrl && <a className="site-button" href={game.appStoreUrl}>View on App Store</a>}
               <a className={game.appStoreUrl ? "site-button site-button-secondary" : "site-button"} href={game.playUrl}>{game.playLabel}</a>
-            </div>
-          )}
-          {game.slug === "stardew" && (
-            <div className="site-actions">
-              <a className="site-button" href={STARDEW_GENS_URL}>Visit Stardew Gens <span aria-hidden>↗</span></a>
-              <a className="site-button site-button-secondary" href={STARDEW_NEXUS_WIKI_URL}>Read the Nexus wiki <span aria-hidden>↗</span></a>
             </div>
           )}
         </header>
@@ -52,6 +63,8 @@ export default async function GamePage({ params }: Props) {
           <ul>{game.features.map(feature => <li key={feature}>{feature}</li>)}</ul>
         </section>
       )}
+      {game.gettingStarted && <section className="site-section"><h2>How to play {game.name}</h2><p className="site-copy">{game.gettingStarted}</p></section>}
+      {related.length > 0 && <section className="site-section"><h2>{game.platform === "Roblox" ? "More Snoxium games on Roblox" : "More Minecraft projects"}</h2><GameList games={related} /></section>}
     </div>
   );
 }

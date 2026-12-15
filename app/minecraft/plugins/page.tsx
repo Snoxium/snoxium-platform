@@ -1,16 +1,12 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { FEATURED_PLUGIN, PLUGINS } from "@/lib/plugins";
+import { pageMetadata } from "@/lib/site-seo";
 
 const plugin = FEATURED_PLUGIN;
 const upcoming = PLUGINS.filter(item => item.slug !== plugin.slug);
 const description = "Minecraft server plugins from Snoxium, including SnxTeams for team invites, ranks, homes and shared chests.";
 
-export const metadata: Metadata = {
-  title: "Minecraft plugins",
-  description,
-  alternates: { canonical: "/minecraft/plugins" },
-};
+export const metadata = pageMetadata("/minecraft/plugins", "Minecraft Server Plugins – SnxTeams", description);
 
 export default function MinecraftPluginsPage() {
   return (
