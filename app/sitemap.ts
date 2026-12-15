@@ -4,7 +4,8 @@ import { siteUrl } from "@/lib/site-seo";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = new Set([
-    "/", "/about", "/games", "/realm-cart", "/mindmap", "/minecraft/plugins", "/network",
+    "/", "/about", "/games", "/games/roblox", "/realm-cart", "/mindmap", "/mindmap/templates/project-plan",
+    "/minecraft/plugins", "/minecraft/plugins/snxteams", "/network",
     ...GAMES.map(gamePath),
   ]);
   return [...paths].map(path => ({ url: siteUrl(path) }));

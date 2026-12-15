@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { GameList } from "@/components/site/GameList";
 import { GAMES } from "@/lib/games";
 import { pageMetadata } from "@/lib/site-seo";
@@ -9,7 +10,7 @@ export default function GamesPage() {
     <div className="site-shell game-directory">
       <header className="site-intro"><h1>Snoxium games</h1><p>Play our Roblox games, download Runalong, and see our Minecraft and Fortnite projects.</p></header>
       <section className="site-section" aria-labelledby="play-heading">
-        <h2 id="play-heading">Play now</h2>
+        <div className="site-section-heading"><h2 id="play-heading">Play now</h2><Link href="/games/roblox" className="site-back">Browse our Roblox games →</Link></div>
         <GameList games={GAMES.filter(game => game.playUrl)} illustrated />
       </section>
       <section className="site-section" aria-labelledby="projects-heading">

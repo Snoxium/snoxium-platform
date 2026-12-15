@@ -43,7 +43,7 @@ export const GAMES: Game[] = [
     searchTitle: "Cleanup Club – Roblox Cleaning Simulator",
     platform: "Roblox",
     summary: "Pick up litter and build a recycling business.",
-    description: "Start by picking up litter and selling what you collect. Spend the money on better equipment, then take on bigger cleanup jobs around the neighbourhood.",
+    description: "Play Cleanup Club, a Roblox cleaning simulator. Pick up litter, sell what you collect, upgrade your equipment and build a recycling business.",
     detailsTitle: "As you play",
     features: [
       "Build a recycling business that earns income of its own.",

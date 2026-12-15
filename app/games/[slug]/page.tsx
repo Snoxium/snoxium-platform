@@ -25,8 +25,9 @@ export default async function GamePage({ params }: Props) {
   const path = gamePath(game);
   if (path !== `/games/${slug}`) permanentRedirect(path);
   const related = GAMES.filter(item => item.platform === game.platform && item.slug !== game.slug);
+  const roblox = game.platform === "Roblox";
 
-  const entities: object[] = [breadcrumbs([{ name: "Games", path: "/games" }, { name: game.name, path }])];
+  const entities: object[] = [breadcrumbs([{ name: "Games", path: "/games" }, ...(roblox ? [{ name: "Roblox games", path: "/games/roblox" }] : []), { name: game.name, path }])];
   if (game.playUrl) entities.push({
     "@type": "VideoGame", "@id": siteUrl(`${path}#game`), name: game.name, url: siteUrl(path),
     description: game.description, gamePlatform: game.appStoreUrl ? ["iOS", "Android"] : game.platform,
@@ -38,7 +39,7 @@ export default async function GamePage({ params }: Props) {
   return (
     <div className="site-shell">
       <StructuredData entities={entities} />
-      <Link href="/games" className="site-back">← All games</Link>
+      <Link href={roblox ? "/games/roblox" : "/games"} className="site-back">← {roblox ? "Roblox games" : "All games"}</Link>
       <div className={game.artwork ? "game-lead game-lead-illustrated" : "game-lead"}>
         <header className="site-intro game-intro">
           <p className="site-label">{game.platform}{game.status ? ` · ${game.status}` : ""}</p>

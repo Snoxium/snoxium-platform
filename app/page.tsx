@@ -37,7 +37,7 @@ export default function Home() {
       <section className="site-section" aria-labelledby="roblox-heading">
         <div className="site-section-heading">
           <h2 id="roblox-heading">On Roblox</h2>
-          <Link href="/games" className="site-back">All games <span aria-hidden>→</span></Link>
+          <Link href="/games/roblox" className="site-back">All Snoxium Roblox games <span aria-hidden>→</span></Link>
         </div>
         <GameList games={robloxGames} illustrated />
       </section>
