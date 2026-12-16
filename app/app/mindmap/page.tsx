@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { MindMapPageShell } from "@/components/mindmap/MindMapPageShell";
+import { mindmapTransferPath, oldSiteOrigin } from "@/lib/site-domain";
 
 export const metadata: Metadata = {
   title: "Mindmap",
@@ -21,7 +22,10 @@ export default function MindMapPage() {
             🧠 Mindmap
           </h1>
           <p className="mt-1 max-w-2xl text-sm leading-6 text-zinc-200/70">
-            Ideas and worlds, saved in your browser.
+            Ideas and worlds, saved in your browser.{" "}
+            <a className="text-cyan-200 underline underline-offset-4" href={`${oldSiteOrigin}${mindmapTransferPath}`}>
+              Recover a map saved on www
+            </a>
           </p>
         </div>
         <div className="hidden items-center gap-2 md:flex">

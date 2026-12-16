@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { siteOrigin } from "./site-domain";
 
 export const siteName = "Snoxium Games";
-export const siteOrigin = "https://www.snoxium.com";
+export { siteOrigin } from "./site-domain";
 export const siteUrl = (path: string) => new URL(path, siteOrigin).href;
 export const studioDescription = "Play Snoxium Games’ Roblox and mobile games, including Cleanup Club and Runalong. Explore Minecraft plugins, Realm Cart and our browser mind map.";
 

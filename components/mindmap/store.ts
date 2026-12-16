@@ -17,11 +17,8 @@ import { DEFAULT_SETTINGS } from "./types";
 import { uid, clamp, colorForString } from "./engine";
 import { useSyncExternalStore } from "react";
 import { parseProject } from "./validation";
+import { AUTOSAVE_KEY, RECOVERY_KEY, SNAPSHOT_KEY, STORAGE_KEY } from "./storage-keys";
 
-const STORAGE_KEY = "snoxium.mindmap.v1";
-const SNAPSHOT_KEY = "snoxium.mindmap.snapshots.v1";
-const AUTOSAVE_KEY = "snoxium.mindmap.autosave";
-const RECOVERY_KEY = `${STORAGE_KEY}.recovery`;
 const MAX_HISTORY = 200;
 
 export interface StoreShape {
