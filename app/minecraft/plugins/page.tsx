@@ -4,36 +4,32 @@ import { pageMetadata } from "@/lib/site-seo";
 
 const plugin = FEATURED_PLUGIN;
 const upcoming = PLUGINS.filter(item => item.slug !== plugin.slug);
-const description = "Minecraft server plugins from Snoxium, including SnxTeams for team invites, ranks, homes and shared chests.";
+const description = "Add teams to your Minecraft server with SnxTeams. Give each team a home, a shared chest and a private chat. See supported versions and setup instructions.";
 
-export const metadata = pageMetadata("/minecraft/plugins", "Minecraft Server Plugins – SnxTeams", description);
+export const metadata = pageMetadata("/minecraft/plugins", "Minecraft Server Plugins for Paper & Spigot", description);
 
 export default function MinecraftPluginsPage() {
   return (
     <div className="site-shell">
-      <header className="site-intro">
-        <h1>Minecraft plugins</h1>
-        <p>Add teams and shared storage to your server with SnxTeams.</p>
-      </header>
+      <header className="site-intro"><h1>Minecraft plugins</h1></header>
 
       <section className="site-section" aria-labelledby="teams-heading">
         <div className="plugin-lead">
           <h2 id="teams-heading">{plugin.name}</h2>
-          <p className="site-copy">Players can invite friends, set a team home and share items from one in-game menu. Server owners can enable team banking through Vault.</p>
+          <p className="site-copy">Players on your Minecraft survival server can form clans, invite friends and manage ranks with <code>/team</code>.</p>
           <div className="site-actions">
             <a className="site-button" href={plugin.buyUrl}>View on BuiltByBit <span aria-hidden>↗</span></a>
             <Link className="site-button site-button-secondary" href="/minecraft/plugins/snxteams">SnxTeams setup and commands</Link>
-            {plugin.supportUrl && <a className="site-button site-button-secondary" href={plugin.supportUrl}>How to contact the creator <span aria-hidden>↗</span></a>}
           </div>
         </div>
         <div className="site-columns plugin-details">
           <section>
             <h3>Features</h3>
             <ul>
-              <li>Team invites, ranks, permissions and ownership transfers</li>
-              <li>Team homes, shared chests and banking with Vault</li>
+              <li>Team homes, shared chests and private chat</li>
+              <li>Team bank accounts with Vault</li>
               <li>Alliances, friendly fire settings and leaderboards</li>
-              <li>PlaceholderAPI integration and an event API</li>
+              <li>Team stats for scoreboards with PlaceholderAPI</li>
             </ul>
           </section>
           <section>
@@ -41,15 +37,7 @@ export default function MinecraftPluginsPage() {
             <ul>{plugin.requirements.map(requirement => <li key={requirement}>{requirement}</li>)}</ul>
           </section>
         </div>
-        <div className="plugin-faq">
-          <h3>Common questions</h3>
-          {plugin.faq.map(item => (
-            <details key={item.q}>
-              <summary>{item.q}</summary>
-              <p>{item.a}</p>
-            </details>
-          ))}
-        </div>
+        <p className="site-copy">Already bought SnxTeams? <a href={plugin.supportUrl}>Get support on BuiltByBit</a>.</p>
       </section>
 
       <section className="site-section" aria-labelledby="upcoming-heading">
@@ -64,10 +52,7 @@ export default function MinecraftPluginsPage() {
         </div>
       </section>
 
-      <section className="site-section">
-        <h2>Need a store for your server?</h2>
-        <Link className="site-back" href="/realm-cart">See Realm Cart <span aria-hidden>→</span></Link>
-      </section>
+      <Link className="site-back mt-8" href="/realm-cart">Set up a Minecraft store with Realm Cart →</Link>
     </div>
   );
 }

@@ -155,9 +155,9 @@ const FEATURED: Plugin = {
   ],
   requirements: [
     "Java 17 or newer",
-    "Bukkit / Spigot / Paper / Purpur 1.16+",
-    "Optional: Vault for team banking",
-    "Optional: PlaceholderAPI for placeholders",
+    "Bukkit, Spigot, Paper or Purpur",
+    "Minecraft 1.16 to 1.21.10",
+    "Vault and an economy plugin for team banking",
   ],
   commandCount: 18,
   fileSizeKb: 153.9,
@@ -179,7 +179,7 @@ const UPCOMING: Plugin[] = [
   {
     slug: "portals",
     name: "SnxPortals",
-    tagline: "Scriptable portals with region-gated destinations and cooldowns",
+    tagline: "Set up portals between worlds and choose who can use them",
     version: "v0.3.0",
     status: "BETA",
     category: ["Gameplay", "Storage"],
@@ -231,7 +231,7 @@ const UPCOMING: Plugin[] = [
   {
     slug: "chat",
     name: "SnxChat",
-    tagline: "Minimal, fast, permission-aware channels with placeholders",
+    tagline: "Create separate chat channels for players, teams and staff",
     version: "v0.1.0",
     status: "COMING SOON",
     category: ["Chat"],

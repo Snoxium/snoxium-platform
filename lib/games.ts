@@ -6,13 +6,11 @@ export type Game = {
   status?: string;
   summary: string;
   description: string;
-  detailsTitle: string;
-  features: string[];
-  artwork?: string;
+  artwork?: { src: string; alt: string };
   playUrl?: string;
   playLabel?: string;
   appStoreUrl?: string;
-  gettingStarted?: string;
+  guide?: { heading: string; text: string };
 };
 
 export const STARDEW_GENS_URL = "https://stardewgens.stardew.net/";
@@ -20,73 +18,68 @@ export const STARDEW_NEXUS_WIKI_URL = "https://wiki.stardew.net/";
 
 export const RUNALONG = {
   slug: "runalong",
-  artwork: "/art/runalong.webp",
+  artwork: { src: "/art/runalong.webp", alt: "A runner dodges a wooden hurdle on a grassy track lined with coins." },
   name: "Runalong",
-  searchTitle: "Runalong – Voxel Runner for iPhone & Android",
+  searchTitle: "Runalong – Endless Runner for iPhone & Android",
   platform: "iPhone & Android",
-  summary: "Dodge obstacles and collect coins in a three-lane runner.",
-  description: "Switch lanes to dodge obstacles and collect coins. Use them to unlock characters and items, or take on challenges and see how you rank on the leaderboard.",
-  detailsTitle: "Between runs",
-  features: ["Make the home world your own."],
+  summary: "The track is crumbling behind you. How far can you run?",
+  description: "Runalong is an endless runner set on floating islands. Switch lanes, jump over hurdles and slide under obstacles as the path falls away behind you.",
   playUrl: "https://play.google.com/store/apps/details?id=net.snygames.runalong",
   playLabel: "View on Google Play",
   appStoreUrl: "https://apps.apple.com/app/runalong/id1636757952",
-  gettingStarted: "Watch all three lanes before switching. Take a clear route through the obstacles, then collect coins when you have room to move. Between runs, use your coins to unlock characters and items or work on your home world.",
+  guide: {
+    heading: "What can you do with your coins?",
+    text: "Unlock new runners or furnish your room. Between runs, you can rearrange the furniture and change the colours.",
+  },
 } satisfies Game;
 
 export const GAMES: Game[] = [
   RUNALONG,
   {
     slug: "cleanup-club",
-    artwork: "/art/cleanup-club.webp",
+    artwork: { src: "/art/cleanup-club.webp", alt: "A Roblox player picks up litter in a garden with a grabber." },
     name: "Cleanup Club",
     searchTitle: "Cleanup Club – Roblox Cleaning Simulator",
     platform: "Roblox",
-    summary: "Pick up litter and build a recycling business.",
-    description: "Play Cleanup Club, a Roblox cleaning simulator. Pick up litter, sell what you collect, upgrade your equipment and build a recycling business.",
-    detailsTitle: "As you play",
-    features: [
-      "Build a recycling business that earns income of its own.",
-      "Explore new areas and help restore the neighbourhood with other players."
-    ],
+    summary: "Clear a messy house and garden with up to three friends.",
+    description: "Cleanup Club is a Roblox cleaning simulator for one to four players. Clear the garden, shed and house, then recycle what you collect to pay for grabbers and vacuums.",
     playUrl: "https://www.roblox.com/games/76724086592638/",
     playLabel: "Play on Roblox",
-    gettingStarted: "Pick up nearby litter, sell what you collect and put the money toward better equipment. Once you can handle bigger cleanups, take on jobs across the neighbourhood or build up your recycling business.",
+    guide: {
+      heading: "How to unlock new areas",
+      text: "Clear the litter in your current area to open the next one. You can save halfway through a job and come back later. Finish a cleanup to earn gems for permanent upgrades.",
+    },
   },
   {
     slug: "steal-a-box",
-    artwork: "/art/steal-a-box.webp",
+    artwork: { src: "/art/steal-a-box.webp", alt: "A player carries a mystery box past a pursuing guardian in Roblox." },
     name: "Steal a Box",
-    searchTitle: "Steal a Box – Roblox Toy Collecting Game",
+    searchTitle: "Steal a Box – Roblox Mystery Box Game",
     platform: "Roblox",
-    summary: "Grab guarded boxes and get them home to collect toys.",
-    description: "Take a box and get back to safety before its keeper catches you. Open it at home to see which toy you found.",
-    detailsTitle: "Back at your plot",
-    features: [
-      "Put your toys to work and upgrade your plot.",
-      "Train your speed before trying to steal from tougher keepers."
-    ],
+    summary: "Sneak past a sleeping collector and run home with a mystery box.",
+    description: "Grab a mystery box before the collector wakes up. Race across the Safe Line, then open the box on your plot to see which toy you’ve found.",
     playUrl: "https://www.roblox.com/games/92545360272876/",
     playLabel: "Play on Roblox",
-    gettingStarted: "Choose a guarded box and look for a clear path back to your plot. Get the box home to find out which toy you collected. Build up your plot and train your speed before trying tougher keepers.",
+    guide: {
+      heading: "How to earn cash and run faster",
+      text: "Display your toys on your plot to earn cash every second. Train on the treadmill to build up enough speed to reach new areas like Sunny Coast and Lava Valley.",
+    },
   },
   {
     slug: "slashbound",
-    artwork: "/art/slashbound.webp",
+    artwork: { src: "/art/slashbound.webp", alt: "A sword fighter takes on an armoured enemy in Slashbound." },
     name: "Slashbound",
     searchTitle: "Slashbound – Roblox Action RPG",
     platform: "Roblox",
     status: "Beta",
-    summary: "Fight guardians and build up your character across five worlds.",
-    description: "Fight with a sword and equipped abilities, craft better gear and take on each world's guardians. When you're ready, ascend to start again stronger.",
-    detailsTitle: "In the beta",
-    features: [
-      "Explore five fantasy worlds.",
-      "Unlock Auto Combat through progression."
-    ],
+    summary: "Craft gear and fight the guardians of five worlds.",
+    description: "Slashbound is a side-scrolling Roblox action RPG. Chain sword strikes with two equipped abilities and fight your way from Greenfields to the Void Frontier.",
     playUrl: "https://www.roblox.com/games/73419768377965/",
     playLabel: "Play on Roblox",
-    gettingStarted: "Equip your sword and abilities, then fight and craft gear before taking on a world’s guardian. Keep progressing to unlock Auto Combat. Ascension lets you start another run with a stronger character.",
+    guide: {
+      heading: "What happens when you ascend?",
+      text: "You lose your coins and temporary upgrades, but keep your gear, crafting materials and unlocked worlds. You can spend the Souls you earn on permanent upgrades.",
+    },
   },
   {
     slug: "plants-vs-food",
@@ -95,33 +88,25 @@ export const GAMES: Game[] = [
     platform: "Fortnite",
     status: "In development",
     summary: "Grow plants to defend your plot against waves of food.",
-    description: "Plant defenders on your plot and use them to fight incoming food enemies. We're still working on planting, the inventory and controller controls.",
-    detailsTitle: "Release",
-    features: [
-      "There's no public island code yet."
-    ]
+    description: "Grow Pepper Poppers and Cherry Chuckers to defend your plot from waves of food. We’re still building this Fortnite island, so there’s no public code yet.",
   },
   {
     slug: "stardew",
-    name: "Stardew",
-    searchTitle: "Stardew Network – Minecraft Gens and Nexus",
+    name: "Stardew Network",
+    searchTitle: "Stardew Gens – Minecraft Java Server Address",
     platform: "Minecraft",
     status: "Server project",
-    summary: "A Minecraft factory server and a space-themed project in development.",
-    description: "Build a factory with generators, conveyors and storage in Stardew Gens. Stardew Nexus, our separate space-themed server, is offline and in development.",
-    detailsTitle: "",
-    features: []
+    summary: "Build a factory in Stardew Gens or read about Stardew Nexus.",
+    description: "Join Stardew Gens at gens.stardew.net in Minecraft Java Edition. Build a factory with generators, conveyors and storage, or head out to farm, mine and fish.",
   },
   {
     slug: "lunar-fish",
     name: "Lunar Fish",
-    searchTitle: "Lunar Fish – Minecraft Fishing RPG Project",
+    searchTitle: "Lunar Fish – Minecraft Fishing RPG",
     platform: "Minecraft",
     status: "Server project",
-    summary: "A sci-fi fishing RPG built around new zones and better gear.",
-    description: "Catch fish, upgrade your equipment and unlock new fishing zones in a sci-fi setting.",
-    detailsTitle: "",
-    features: []
+    summary: "A sci-fi fishing RPG for Minecraft.",
+    description: "Lunar Fish is our Minecraft fishing RPG. Catch fish, upgrade your gear and unlock new fishing spots in a sci-fi setting.",
   }
 ];
 
@@ -129,5 +114,7 @@ export function getGameBySlug(slug: string) {
   // Preserve links to the earlier name of Cleanup Club.
   return GAMES.find(game => game.slug === (slug === "trash-tycoon" ? "cleanup-club" : slug));
 }
+
+export const robloxGames = GAMES.filter(game => game.platform === "Roblox" && game.playUrl);
 
 export const gamePath = (game: Game) => game.slug === "stardew" ? "/network" : `/games/${game.slug}`;

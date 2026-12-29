@@ -3,12 +3,10 @@ import Link from "next/link";
 import { GameList } from "@/components/site/GameList";
 import { RealmCartFeature } from "@/components/site/RealmCart";
 import { StructuredData } from "@/components/site/StructuredData";
-import { GAMES, RUNALONG } from "@/lib/games";
+import { robloxGames, RUNALONG } from "@/lib/games";
 import { pageMetadata, siteName, siteUrl, studioDescription } from "@/lib/site-seo";
 
-export const metadata = pageMetadata("/", "Snoxium Games – Roblox, Mobile & Minecraft Projects", studioDescription);
-
-const robloxGames = GAMES.filter(game => game.platform === "Roblox" && game.playUrl);
+export const metadata = pageMetadata("/", "Snoxium Games – Roblox Games, Runalong & Minecraft Plugins", studioDescription);
 
 export default function Home() {
   return (
@@ -19,7 +17,7 @@ export default function Home() {
       ]} />
       <header className="site-intro home-intro">
         <h1>Snoxium Games</h1>
-        <p>An independent studio making mobile and Roblox games, Minecraft plugins and Realm Cart.</p>
+        <p>We make mobile and Roblox games and build tools for Minecraft servers.</p>
       </header>
 
       <section className="site-feature home-feature" aria-labelledby="runalong-heading">
@@ -30,16 +28,16 @@ export default function Home() {
           <Link href={`/games/${RUNALONG.slug}`} className="site-button">See Runalong <span aria-hidden>→</span></Link>
         </div>
         <div className="feature-image">
-          <Image src={RUNALONG.artwork} alt="" fill sizes="(max-width: 720px) 90vw, 680px" preload />
+          <Image src={RUNALONG.artwork.src} alt={RUNALONG.artwork.alt} fill sizes="(max-width: 720px) 90vw, 680px" preload />
         </div>
       </section>
 
       <section className="site-section" aria-labelledby="roblox-heading">
         <div className="site-section-heading">
           <h2 id="roblox-heading">On Roblox</h2>
-          <Link href="/games/roblox" className="site-back">All Snoxium Roblox games <span aria-hidden>→</span></Link>
+          <Link href="/games/roblox" className="site-back">Roblox game links <span aria-hidden>→</span></Link>
         </div>
-        <GameList games={robloxGames} illustrated />
+        <GameList games={robloxGames} illustrated showPlatform={false} />
       </section>
 
       <RealmCartFeature />
@@ -47,10 +45,10 @@ export default function Home() {
       <section className="site-section" aria-labelledby="projects-heading">
         <h2 id="projects-heading">Other projects</h2>
         <ul className="site-rows">
-          <li><Link href="/games/plants-vs-food"><strong>Plants vs Food</strong><span>A Fortnite island in development.</span><span aria-hidden>→</span></Link></li>
-          <li><Link href="/network"><strong>Stardew Network</strong><span>Our Minecraft server projects, Nexus and Gens.</span><span aria-hidden>→</span></Link></li>
-          <li><Link href="/minecraft/plugins"><strong>Minecraft plugins</strong><span>Teams, shared storage and more for server owners.</span><span aria-hidden>→</span></Link></li>
-          <li><Link href="/mindmap"><strong>Mindmap</strong><span>Map ideas in your browser and organise them into separate worlds.</span><span aria-hidden>→</span></Link></li>
+          <li><Link href="/games/plants-vs-food"><strong>Plants vs Food</strong><span>Grow plants to defend your plot in Fortnite. In development.</span><span aria-hidden>→</span></Link></li>
+          <li><Link href="/network"><strong>Stardew Network</strong><span>Build a factory on our Minecraft server, Stardew Gens.</span><span aria-hidden>→</span></Link></li>
+          <li><Link href="/minecraft/plugins"><strong>Minecraft plugins</strong><span>Give players a shared chest, a team home and private chat.</span><span aria-hidden>→</span></Link></li>
+          <li><Link href="/mindmap"><strong>Mindmap</strong><span>Make a mind map in your browser and export it as a PNG.</span><span aria-hidden>→</span></Link></li>
         </ul>
       </section>
     </div>

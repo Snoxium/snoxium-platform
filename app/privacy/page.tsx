@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "Privacy Policy", alternates: { canonical: "/privacy" } };
+export const metadata: Metadata = {
+  title: "Privacy Policy",
+  description: "How Snoxium Games handles your data, how to contact us about privacy and how to request deletion.",
+  alternates: { canonical: "/privacy" },
+};
 
 const EFFECTIVE_DATE = "May 27, 2026";
 

@@ -13,20 +13,16 @@ export default function ProjectPlanTemplate() {
       <StructuredData entities={[breadcrumbs([{ name: "Mindmap", path: "/mindmap" }, { name: "Project plan template", path }])]} />
       <Link href="/mindmap" className="site-back">← Mindmap</Link>
       <header className="site-intro">
-        <h1>{title}</h1>
-        <p>Put the goal, deadlines, people and risks on one map. Open the Tasks world to break the first milestone into a checklist.</p>
+        <h1>Project plan template</h1>
+        <p>Use this free mind map to set a goal, give each milestone a deadline and list anything that could hold up the project. There’s a separate checklist for your first tasks.</p>
         <div className="site-actions"><a href={`${path}/download`} download className="site-button">Download the JSON template</a><Link href="/app/mindmap" className="site-button site-button-secondary">Open Mindmap</Link></div>
       </header>
-      <section className="site-section site-columns" aria-label="Inside the template">
-        <div><h2>Plan the project</h2><p>Write one goal and choose a date for the first draft and review. Give each milestone an owner. Use Risks to list decisions or dependencies that could hold up the plan.</p></div>
-        <div><h2>Plan the next actions</h2><p>Double-click Tasks to open a separate canvas with a checklist. Keep unfinished work under Next actions. Add blockers to Waiting on with someone to follow up with.</p></div>
-      </section>
       <section className="site-section">
         <h2>Import the template</h2>
         <ol className="site-copy list-decimal space-y-3 pl-6">
-          <li>Download the JSON file and open Mindmap. If you already have a map, back it up from <strong>Files &amp; settings → Export JSON</strong>.</li>
-          <li>Choose <strong>Files &amp; settings → Import JSON</strong> and select the template file. Confirm when you’re ready to replace the map in your browser.</li>
-          <li>Rename the main card and edit each branch. Export a PNG of the current world to share an image or a JSON file to keep editing later.</li>
+          <li>Download the template and open Mindmap. Importing replaces your current map. To keep a copy, choose <strong>Files &amp; settings → Export JSON</strong> first.</li>
+          <li>Choose <strong>Files &amp; settings → Import JSON</strong>, select the downloaded file and confirm.</li>
+          <li>Double-click <strong>Project plan</strong> to rename it. On the <strong>Tasks</strong> card, choose <strong>Open world</strong> to edit your checklist.</li>
         </ol>
       </section>
     </div>

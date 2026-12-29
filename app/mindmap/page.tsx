@@ -3,8 +3,8 @@ import { StructuredData } from "@/components/site/StructuredData";
 import { breadcrumbs, pageMetadata, siteUrl } from "@/lib/site-seo";
 
 const title = "Free Online Mind Map Maker";
-const description = "Make a mind map in your browser without an account. Connect ideas, group them into worlds, and export your map as a PNG or JSON file.";
-export const metadata = pageMetadata("/mindmap", `${title} – No Sign-Up, PNG Export`, description);
+const description = "Make a mind map in your browser without signing up. Connect ideas, give each branch its own canvas and export a PNG or an editable JSON file.";
+export const metadata = pageMetadata("/mindmap", `${title} – No Sign-Up`, description);
 
 export default function MindmapLanding() {
   return (
@@ -15,25 +15,23 @@ export default function MindmapLanding() {
       ]} />
       <header className="site-intro">
         <h1>{title}</h1>
-        <p>{description}</p>
-        <div className="site-actions"><Link href="/app/mindmap" className="site-button">Open Mindmap <span aria-hidden>→</span></Link></div>
+        <p>Draw a mind map without signing up. Your work stays in this browser.</p>
+        <div className="site-actions">
+          <Link href="/app/mindmap" className="site-button">Open Mindmap <span aria-hidden>→</span></Link>
+          <Link href="/mindmap/templates/project-plan" className="site-button site-button-secondary">Project plan template</Link>
+        </div>
       </header>
       <section className="site-section">
-        <h2>Make your first mind map</h2>
+        <h2>How to make a mind map</h2>
         <ol className="site-copy list-decimal space-y-3 pl-6">
-          <li>Use <strong>+ Node</strong> to add your main idea, then add related notes and connect them.</li>
-          <li>Use <strong>+ World</strong> when part of the map needs its own canvas. Use the world path at the top to go back to the main map.</li>
-          <li>Open <strong>Files &amp; settings</strong> to export the current world as a PNG or save all worlds as a JSON backup.</li>
+          <li>Choose <strong>+ Node</strong> to add an idea. Double-click the note to edit it.</li>
+          <li>Add a second note, then drag a dot from one note to the other to connect them.</li>
+          <li>Choose <strong>+ World</strong> to give a branch its own canvas. Use <strong>Open world</strong> to go inside and the path at the top to return.</li>
         </ol>
       </section>
-      <section className="site-section site-columns" aria-label="Saving and sharing">
-        <div><h2>Where your map lives</h2><p>Mindmap saves in the browser you’re using. Download a JSON backup before clearing your browser data or moving to another device.</p></div>
-        <div><h2>Share a map or keep editing</h2><p>Share a PNG when someone only needs to see the map. Send the JSON file if they need to import it and make changes in their own browser.</p></div>
-      </section>
       <section className="site-section">
-        <h2>Start with a project plan</h2>
-        <p className="site-copy">The template includes goals, milestones, people, risks and a separate task checklist.</p>
-        <Link href="/mindmap/templates/project-plan" className="site-back">Get the project planning mind map template →</Link>
+        <h2>Save or share your map</h2>
+        <p className="site-copy">In <strong>Files &amp; settings</strong>, choose <strong>PNG</strong> for an image of the current world. Choose <strong>Export JSON</strong> to back up all your worlds or keep editing on another device.</p>
       </section>
     </div>
   );

@@ -4,7 +4,7 @@ import { siteOrigin } from "./site-domain";
 export const siteName = "Snoxium Games";
 export { siteOrigin } from "./site-domain";
 export const siteUrl = (path: string) => new URL(path, siteOrigin).href;
-export const studioDescription = "Play Snoxium Games’ Roblox and mobile games, including Cleanup Club and Runalong. Explore Minecraft plugins, Realm Cart and our browser mind map.";
+export const studioDescription = "Play Cleanup Club, Steal a Box and Slashbound on Roblox. Download Runalong for iPhone or Android, or find Minecraft plugins for your server.";
 
 export function pageMetadata(path: string, title: string, description: string, image?: { url: string; alt: string }): Metadata {
   const displayTitle = path === "/" ? title : `${title} | ${siteName}`;

@@ -15,7 +15,9 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const game = getGameBySlug((await params).slug);
-  return game ? pageMetadata(gamePath(game), game.searchTitle, game.description, game.artwork ? { url: game.artwork, alt: `${game.name} game artwork` } : undefined) : {};
+  if (!game) return {};
+  const image = game.artwork && { url: game.artwork.src, alt: game.artwork.alt };
+  return pageMetadata(gamePath(game), game.searchTitle, game.description, image);
 }
 
 export default async function GamePage({ params }: Props) {
@@ -33,7 +35,7 @@ export default async function GamePage({ params }: Props) {
     description: game.description, gamePlatform: game.appStoreUrl ? ["iOS", "Android"] : game.platform,
     publisher: { "@id": siteUrl("/#studio") },
     sameAs: [game.playUrl, ...(game.appStoreUrl ? [game.appStoreUrl] : [])],
-    ...(game.artwork ? { image: siteUrl(game.artwork) } : {}),
+    ...(game.artwork ? { image: siteUrl(game.artwork.src) } : {}),
   });
 
   return (
@@ -54,18 +56,22 @@ export default async function GamePage({ params }: Props) {
         </header>
         {game.artwork && (
           <div className="game-cover">
-            <Image src={game.artwork} alt="" fill sizes="(max-width: 720px) 90vw, 565px" preload />
+            <Image src={game.artwork.src} alt={game.artwork.alt} fill sizes="(max-width: 720px) 90vw, 565px" preload />
           </div>
         )}
       </div>
-      {game.features.length > 0 && (
-        <section className="site-section game-details" aria-labelledby="details-heading">
-          <h2 id="details-heading">{game.detailsTitle}</h2>
-          <ul>{game.features.map(feature => <li key={feature}>{feature}</li>)}</ul>
+      {game.guide && (
+        <section className="site-section">
+          <h2 id="guide">{game.guide.heading}</h2>
+          <p className="site-copy">{game.guide.text}</p>
         </section>
       )}
-      {game.gettingStarted && <section className="site-section"><h2>How to play {game.name}</h2><p className="site-copy">{game.gettingStarted}</p></section>}
-      {related.length > 0 && <section className="site-section"><h2>{game.platform === "Roblox" ? "More Snoxium games on Roblox" : "More Minecraft projects"}</h2><GameList games={related} /></section>}
+      {related.length > 0 && (
+        <section className="site-section">
+          <h2>{roblox ? "More Roblox games" : "More Minecraft projects"}</h2>
+          <GameList games={related} showPlatform={false} />
+        </section>
+      )}
     </div>
   );
 }
