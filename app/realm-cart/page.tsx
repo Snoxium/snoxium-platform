@@ -28,7 +28,9 @@ export default function RealmCartPage() {
           <h2>For server owners</h2>
           <p>Choose a command for each package. After payment, the Paper plugin runs it on your server to give the player their purchase.</p>
           <div className="site-actions">
+            <a className="site-back" href={`${realmCartUrl}/minecraft-shop-plugin`}>Download the Paper shop plugin <span aria-hidden>↗</span></a>
             <a className="site-back" href={`${realmCartUrl}/guide`}>Store setup guide <span aria-hidden>↗</span></a>
+            <a className="site-back" href={`${realmCartUrl}/tebex-alternative`}>Compare RealmCart and Tebex <span aria-hidden>↗</span></a>
             <a className="site-back" href={`${realmCartUrl}/minecraft-server-voting`}>Set up NuVotifier voting <span aria-hidden>↗</span></a>
           </div>
         </section>

@@ -4,18 +4,21 @@ import { FEATURED_PLUGIN as plugin } from "@/lib/plugins";
 import { breadcrumbs, pageMetadata, siteUrl } from "@/lib/site-seo";
 
 const path = "/minecraft/plugins/snxteams";
-const title = "SnxTeams – Minecraft Team Commands & Setup";
-const description = "Install SnxTeams on Paper, Spigot, Bukkit or Purpur. Learn how to create a team, invite players, set a team home and open a shared chest in Minecraft.";
+const title = "SnxTeams Commands – Minecraft Team Homes, Chests & Bank";
+const description = "Set up SnxTeams on your Minecraft server. Use /team to invite players, set a team home, share a chest and manage a team bank with Vault.";
 const commands = [
   ["Create a team", "/team create <name>"],
   ["Invite another player", "/team invite <player>"],
   ["Accept an invite", "/team accept <team>"],
   ["Remove a teammate", "/team kick <player>"],
-  ["Set the team home", "/team sethome"],
+  ["Set the team home (owner)", "/team sethome"],
   ["Teleport to the team home", "/team home"],
   ["Open the shared chest", "/team chest"],
   ["Toggle team chat", "/team chat"],
-  ["Open the team bank", "/team bank"],
+  ["Check the team balance", "/team bank"],
+  ["Deposit money", "/team deposit <amount>"],
+  ["Withdraw money (owner)", "/team withdraw <amount>"],
+  ["Transfer ownership", "/team transfer <player>"],
   ["Leave a team", "/team leave"],
   ["Disband your team", "/team disband"],
 ];
@@ -45,6 +48,16 @@ export default function SnxTeamsPage() {
           <li>Put the SnxTeams JAR in your server’s <code>plugins</code> folder and restart. For the team bank, install Vault and a compatible economy plugin too.</li>
           <li>Give players <code>snxteams.use</code> to open the team menu. Reserve <code>snxteams.admin</code> for staff.</li>
         </ol>
+      </section>
+      <section className="site-section site-columns">
+        <div>
+          <h2>Set a team home</h2>
+          <p>Stand where you want teammates to arrive. As the owner, run <code>/team sethome</code>. Anyone on the team can return there with <code>/team home</code>. If the command fails, check that homes are enabled in the server config.</p>
+        </div>
+        <div>
+          <h2>Share a chest with your team</h2>
+          <p>Use <code>/team chest</code> to open the same inventory as your teammates. If you’re setting up the server, <code>chest.size-rows</code> in <code>config.yml</code> controls the size. The default is three rows.</p>
+        </div>
       </section>
       <section className="site-section" aria-labelledby="team-commands">
         <h2 id="team-commands">Minecraft team commands</h2>

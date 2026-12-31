@@ -30,11 +30,11 @@ export default async function GamePage({ params }: Props) {
   const roblox = game.platform === "Roblox";
 
   const entities: object[] = [breadcrumbs([{ name: "Games", path: "/games" }, ...(roblox ? [{ name: "Roblox games", path: "/games/roblox" }] : []), { name: game.name, path }])];
-  if (game.playUrl) entities.push({
+  entities.push({
     "@type": "VideoGame", "@id": siteUrl(`${path}#game`), name: game.name, url: siteUrl(path),
     description: game.description, gamePlatform: game.appStoreUrl ? ["iOS", "Android"] : game.platform,
     publisher: { "@id": siteUrl("/#studio") },
-    sameAs: [game.playUrl, ...(game.appStoreUrl ? [game.appStoreUrl] : [])],
+    ...(game.playUrl ? { sameAs: [game.playUrl, ...(game.appStoreUrl ? [game.appStoreUrl] : [])] } : {}),
     ...(game.artwork ? { image: siteUrl(game.artwork.src) } : {}),
   });
 
@@ -64,6 +64,9 @@ export default async function GamePage({ params }: Props) {
         <section className="site-section">
           <h2 id="guide">{game.guide.heading}</h2>
           <p className="site-copy">{game.guide.text}</p>
+          {game.guide.steps && <ul className="site-copy list-disc space-y-2 pl-6">
+            {game.guide.steps.map(step => <li key={step}>{step}</li>)}
+          </ul>}
         </section>
       )}
       {related.length > 0 && (

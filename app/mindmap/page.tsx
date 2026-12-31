@@ -18,7 +18,7 @@ export default function MindmapLanding() {
         <p>Draw a mind map without signing up. Your work stays in this browser.</p>
         <div className="site-actions">
           <Link href="/app/mindmap" className="site-button">Open Mindmap <span aria-hidden>→</span></Link>
-          <Link href="/mindmap/templates/project-plan" className="site-button site-button-secondary">Project plan template</Link>
+          <Link href="/mindmap/templates/project-plan" className="site-button site-button-secondary">Project planning mind map</Link>
         </div>
       </header>
       <section className="site-section">
@@ -28,6 +28,10 @@ export default function MindmapLanding() {
           <li>Add a second note, then drag a dot from one note to the other to connect them.</li>
           <li>Choose <strong>+ World</strong> to give a branch its own canvas. Use <strong>Open world</strong> to go inside and the path at the top to return.</li>
         </ol>
+      </section>
+      <section className="site-section">
+        <h2>Plan a project with a mind map</h2>
+        <p className="site-copy">For a game launch, put the game’s name in the centre. Add branches for the demo, playtests and release. Give playtests their own world so you can track bugs and feedback without crowding the launch plan.</p>
       </section>
       <section className="site-section">
         <h2>Save or share your map</h2>

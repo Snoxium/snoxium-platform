@@ -38,7 +38,7 @@ export const projectMindmap: MMProject = {
     { from: "next", to: "waiting", worldId: "task-world" },
   ].map(edge => {
     const id = `${edge.from}-${edge.to}`;
-    return [id, { id, ...edge, ...timestamps }];
+    return [id, { id, ...edge, style: "straight", direction: "none", ...timestamps }];
   })),
   tags: {},
   bookmarks: [],

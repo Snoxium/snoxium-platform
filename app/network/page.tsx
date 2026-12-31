@@ -15,6 +15,7 @@ export default function NetworkPage() {
         <h2>How to join Stardew Gens</h2>
         <p className="site-copy">In Minecraft Java Edition, choose <strong>Multiplayer → Add Server</strong>. Enter <strong>gens.stardew.net</strong> as the server address and join.</p>
         <a href={STARDEW_GENS_URL} className="site-back">Stardew Gens website ↗</a>
+        <p className="site-copy">Once you’ve built your first conveyor line, try the OmniTool. You can use it for farming, mining and fishing without switching tools.</p>
       </section>
       <section className="site-section">
         <h2>Other Minecraft projects</h2>

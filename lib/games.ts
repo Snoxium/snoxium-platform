@@ -10,7 +10,7 @@ export type Game = {
   playUrl?: string;
   playLabel?: string;
   appStoreUrl?: string;
-  guide?: { heading: string; text: string };
+  guide?: { heading: string; text: string; steps?: string[] };
 };
 
 export const STARDEW_GENS_URL = "https://stardewgens.stardew.net/";
@@ -106,7 +106,16 @@ export const GAMES: Game[] = [
     platform: "Minecraft",
     status: "Server project",
     summary: "A sci-fi fishing RPG for Minecraft.",
-    description: "Lunar Fish is our Minecraft fishing RPG. Catch fish, upgrade your gear and unlock new fishing spots in a sci-fi setting.",
+    description: "Start at the Station Docks in Lunar Fish, our Minecraft fishing RPG. Sell your catch for credits, upgrade your reel and unlock new sectors as you level up.",
+    guide: {
+      heading: "How to unlock fishing sectors",
+      text: "Use /sectors to check your progress. Each sector has a level requirement and a minimum catch count. Once you meet both, select the sector to activate its bonus.",
+      steps: [
+        "Kelp Barrens — level 5 and 25 specimens caught. Scans take less time.",
+        "Restricted Laboratories — level 8 and 40 specimens caught. Anomalies are more likely.",
+        "Deep-Sea Zones — level 15 and 120 specimens caught. Your catches earn more credits.",
+      ],
+    },
   }
 ];
 

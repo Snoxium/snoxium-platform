@@ -49,6 +49,7 @@ export default function Home() {
           <li><Link href="/network"><strong>Stardew Network</strong><span>Build a factory on our Minecraft server, Stardew Gens.</span><span aria-hidden>→</span></Link></li>
           <li><Link href="/minecraft/plugins"><strong>Minecraft plugins</strong><span>Give players a shared chest, a team home and private chat.</span><span aria-hidden>→</span></Link></li>
           <li><Link href="/mindmap"><strong>Mindmap</strong><span>Make a mind map in your browser and export it as a PNG.</span><span aria-hidden>→</span></Link></li>
+          <li><Link href="/mindmap/templates/project-plan"><strong>Project plan template</strong><span>Download a mind map with milestones and a task checklist.</span><span aria-hidden>→</span></Link></li>
         </ul>
       </section>
     </div>
